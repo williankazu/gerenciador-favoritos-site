@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador Favoritos Sites</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container-app">
+        <div class="container">
+            <!-- Header -->
+            <div class="has-text-centered mb-5">
+                <h1 class="title is-1 has-text-white">
+                    <i class="fas fa-link"></i> Gerenciador de Sites Favoritos
+                </h1>
+                <p class="subtitle has-text-white-ter">Organize e acesse seus sites favoritos</p>
+            </div>
+
+            <!-- Formulário de Adição -->
+            <div class="card mb-5">
+                <div class="card-content">
+                    <h2 class="title is-4">
+                        <i class="fas fa-plus-circle"></i> Adicionar Nova URL
+                    </h2>
+                    
+                    <div class="field">
+                        <label class="label">Título do Site</label>
+                        <div class="control has-icons-left">
+                            <input class="input" type="text" id="urlTitle" placeholder="Ex: Google, GitHub, etc.">
+                            <span class="icon is-small is-left">
+                                <i class="fas fa-heading"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label class="label">URL do Site</label>
+                        <div class="control has-icons-left">
+                            <input class="input" type="url" id="urlInput" placeholder="https://exemplo.com">
+                            <span class="icon is-small is-left">
+                                <i class="fas fa-globe"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label class="label">Descrição (opcional)</label>
+                        <div class="control">
+                            <textarea class="textarea" id="urlDescription" placeholder="Breve descrição do site" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="field is-grouped is-grouped-centered">
+                        <div class="control">
+                            <button class="button is-primary is-medium" id="submitBtn" onclick="addUrl()">
+                                <span class="icon">
+                                    <i class="fas fa-plus"></i>
+                                </span>
+                                <span id="submitBtnText">Adicionar URL</span>
+                            </button>
+                        </div>
+                        <div class="control">
+                            <button class="button is-light is-medium" onclick="clearForm()">
+                                <span class="icon">
+                                    <i class="fas fa-eraser"></i>
+                                </span>
+                                <span>Limpar</span>
+                            </button>
+                        </div>
+                    </div>
+                    <input type="hidden" id="editIndex" value="-1">
+                </div>
+            </div>
+
+            <!-- Ações de Importar/Exportar -->
+            <div class="card mb-5">
+                <div class="card-content">
+                    <h2 class="title is-4">
+                        <i class="fas fa-exchange-alt"></i> Importar / Exportar
+                    </h2>
+                    
+                    <div class="buttons is-centered">
+                        <button class="button is-info" onclick="document.getElementById('importFile').click()">
+                            <span class="icon">
+                                <i class="fas fa-file-import"></i>
+                            </span>
+                            <span>Importar CSV/Excel</span>
+                        </button>
+                        
+                        <button class="button is-success" onclick="exportToCSV()">
+                            <span class="icon">
+                                <i class="fas fa-file-csv"></i>
+                            </span>
+                            <span>Exportar CSV</span>
+                        </button>
+                        
+                        <button class="button is-success" onclick="exportToExcel()">
+                            <span class="icon">
+                                <i class="fas fa-file-excel"></i>
+                            </span>
+                            <span>Exportar Excel</span>
+                        </button>
+                        
+                        <button class="button is-danger" onclick="clearAllUrls()">
+                            <span class="icon">
+                                <i class="fas fa-trash"></i>
+                            </span>
+                            <span>Limpar Tudo</span>
+                        </button>
+                    </div>
+                    
+                    <input type="file" id="importFile" accept=".csv,.xlsx,.xls" style="display: none;" onchange="importFile(event)">
+                </div>
+            </div>
+
+            <!-- Ações em Massa -->
+            <div class="card mb-5" id="bulkActions" style="display: none;">
+                <div class="card-content has-background-light">
+                    <div class="level is-mobile">
+                        <div class="level-left">
+                            <div class="level-item">
+                                <span class="tag is-info is-medium">
+                                    <span id="selectedCount">0</span> selecionada(s)
+                                </span>
+                            </div>
+                        </div>
+                        <div class="level-right">
+                            <div class="level-item">
+                                <div class="buttons">
+                                    <button class="button is-success is-small" onclick="exportSelectedToCSV()">
+                                        <span class="icon is-small">
+                                            <i class="fas fa-file-csv"></i>
+                                        </span>
+                                        <span>Exportar CSV</span>
+                                    </button>
+                                    <button class="button is-success is-small" onclick="exportSelectedToExcel()">
+                                        <span class="icon is-small">
+                                            <i class="fas fa-file-excel"></i>
+                                        </span>
+                                        <span>Exportar Excel</span>
+                                    </button>
+                                    <button class="button is-danger is-small" onclick="deleteSelected()">
+                                        <span class="icon is-small">
+                                            <i class="fas fa-trash"></i>
+                                        </span>
+                                        <span>Excluir</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de URLs -->
+            <div class="card">
+                <div class="card-content">
+                    <div class="level is-mobile">
+                        <div class="level-left">
+                            <div class="level-item">
+                                <h2 class="title is-4">
+                                    <i class="fas fa-list"></i> Minhas URLs
+                                    <span class="tag is-primary is-light ml-2" id="urlCount">0</span>
+                                </h2>
+                            </div>
+                        </div>
+                        <div class="level-right">
+                            <div class="level-item">
+                                <button class="button is-small is-outlined" onclick="toggleSelectAll()" id="selectAllBtn" style="display: none;">
+                                    <span class="icon is-small">
+                                        <i class="fas fa-check-square"></i>
+                                    </span>
+                                    <span>Selecionar Todas</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="urlList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./script.js"></script>
+</body>
+</html>
